@@ -1,7 +1,7 @@
 export const encryptMessage = async (req, res) => {
   try {
-    const { username, password, message } = req.body;
-    const checkRegister = await req.mongoConn.findOne({
+    const { username, password, cipher_type, encrypted_text } = req.body;
+    const checkRegister = await req.mongoConn.collection("users").findOne({
       username: username,
       password: password,
     });
@@ -13,15 +13,14 @@ export const encryptMessage = async (req, res) => {
     if (!checkRegister) {
       return res.status(404).json({ message: "Username/Id not found" });
     }
-    
+    encrypted_text = encrypted_text.split("").reverse().join("");
+    console.log(encrypted_text)
+    const sqlConn = req.sqlConn;
+    const [result] = await sqlConn.execute(
+      "INSERT INTO CipherVault (username, cipher_type, encrypted_text ) VALUES (?, ?, ?)",
+      [username, cipher_type, encrypted_text,]
+    );
   } catch (error) {
     return res.status(500).json({});
   }
 };
-
-
-// ● id
-// ● username
-// ● cipher_type
-// ● encrypted_text
-// ● inserted_at

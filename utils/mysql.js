@@ -19,10 +19,25 @@ export async function initSqlDb() {
     inserted_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );`;
 
-   await initConnection.query(CREATE_DB_QUERY);
+  await initConnection.query(CREATE_DB_QUERY);
   await initConnection.query(USE_DB_QUERY);
-  await initConnection.query(CREATE_TABLE_QUERY)
+  await initConnection.query(CREATE_TABLE_QUERY);
 
   await initConnection.end();
+}
 
+let sqlConn = null;
+
+export async function getMysqlConnection() {
+  if (sqlConn) return sqlConn;
+  else {
+    const sqlConn = await mysql.createConnection({
+      host: "localhost",
+      user: "root",
+      password: "root",
+      port: 3306,
+      database: "CipherVault",
+    });
+    return sqlConn;
+  }
 }

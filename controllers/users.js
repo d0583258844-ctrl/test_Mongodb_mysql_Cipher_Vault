@@ -18,7 +18,6 @@ export const createUser = async (req, res) => {
       createdAt: new Date(),
     };
     await collection.insertOne(newUser);
-    console.log(newUser);
     res.status(200).json({
       id: { _id: new ObjectId(newUser._id) },
       username: `${newUser.username}`,
